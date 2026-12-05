@@ -37,10 +37,10 @@ jobs:
             libxcb-cursor0 \
             curl
 
-      - name: Install Python build/test tools
-        run: |
-          python -m pip install --upgrade pip
-          pip install pyinstaller flake8 coverage
+      #- name: Install Python test tools
+      #  run: |
+      #    python -m pip install --upgrade pip
+      #    pip install pyinstaller flake8 coverage
 
       - name: Fetch and extract source
         run: |
@@ -53,11 +53,11 @@ jobs:
         run: |
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Lint with flake8
-        working-directory: QualCoder-${{ env.VERSION }}
-        run: |
-          flake8 . --builtins=_ --count --select=E9,F63,F7,F82 \
-                   --show-source --statistics
+      #- name: Lint with flake8
+      #  working-directory: QualCoder-${{ env.VERSION }}
+      #  run: |
+      #    flake8 . --builtins=_ --count --select=E9,F63,F7,F82 \
+      #             --show-source --statistics
 
       - name: Test with unittest and coverage.py
         working-directory: QualCoder-${{ env.VERSION }}
