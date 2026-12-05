@@ -34,16 +34,16 @@ srcdir="QualCoder-$VERSION"
 NEW_DIR="qualcoder-${VERSION}"
 
 # Compile
-if [ -d "dist" ]; then
+if [ -d "$srcdir"/dist ]; then
     echo "Binary exist"
 else
     echo "Compile QualCoder"
     # Compile QualCoder
-    python3 -m venv ".env"
-    source .env/bin/activate
-    python3 -m pip install --upgrade pip
-    pip install -r requirements.txt
-    pyinstaller qualcoder.spec
+    python3 -m venv "$srcdir/.venv"
+    source "$srcdir"/.venv/bin/activate
+    python -m pip install --upgrade pip
+    pip install -r "$srcdir"/requirements.txt
+    pyinstaller "$srcdir"/qualcoder.spec
     deactivate
 fi
 
