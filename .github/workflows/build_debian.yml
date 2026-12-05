@@ -19,7 +19,7 @@
 # https://qualcoder.wordpress.com/
 # https://qualcoder.org/
 
-name: Build Debian
+name: Build Debian Package
 
 on:
   workflow_dispatch:
@@ -108,7 +108,7 @@ jobs:
           
           echo "Copy Binaries"
           mkdir -p "${NEW_DIR}/opt/qualcoder" 
-          cp -r "$QualCoder-${{ env.VERSION }}/dist/QualCoder" "${NEW_DIR}/opt/qualcoder"
+          cp -r "QualCoder-${{ env.VERSION }}/dist/QualCoder" "${NEW_DIR}/opt/qualcoder"
 
           echo "Making Wrapper script"
           mkdir -p "${NEW_DIR}/usr/bin/"
