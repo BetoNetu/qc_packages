@@ -6,10 +6,6 @@ on:
       version:
         description: 'QualCoder version (matches the release tag, e.g. 4.0)'
         required: true
-        default: '4.0'
-  push:
-    tags:
-      - '[0-9]+.[0-9]+*'
 
 permissions:
   contents: read
