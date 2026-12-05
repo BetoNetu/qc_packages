@@ -1,0 +1,42 @@
+name: Build Arch package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: arch-devel
+    env:
+      VERSION: ${{ github.event.inputs.version || github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build package
+        run: |
+          cd arch
+          cp ../build-arch ./.
+          bash build-arch
+
+      - name: Locate package
+        id: pkg
+        run: |
+          shopt -s nullglob
+          files=( arch/*.pkg.tar.zst )
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No .pkg.tar.zst produced under arch/" >&2
+            ls -la arch/
+            exit 1
+          fi
+          printf 'path=%s\n' "${files[0]}" >> "$GITHUB_OUTPUT"
+          printf 'name=%s\n' "$(basename "${files[0]}")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualcoder_${{ env.VERSION }}_arch_x86_64
+          path: ${{ steps.pkg.outputs.path }}
+          if-no-files-found: error

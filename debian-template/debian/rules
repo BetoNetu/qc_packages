@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+override_dh_auto_build:
+override_dh_auto_test:
+
+override_dh_auto_install:
+	install -d debian/qualcoder/opt/qualcoder
+	cp -a opt/qualcoder/. debian/qualcoder/opt/qualcoder/
+	install -D -m 755 usr/bin/qualcoder \
+		debian/qualcoder/usr/bin/qualcoder
+	install -D -m 644 usr/share/applications/QualCoder.desktop \
+		debian/qualcoder/usr/share/applications/QualCoder.desktop
+	install -D -m 644 usr/share/icons/qualcoder.xpm \
+		debian/qualcoder/usr/share/icons/qualcoder.xpm
+	install -D -m 644 usr/share/icons/qualcoder.png \
+		debian/qualcoder/usr/share/icons/qualcoder.png
