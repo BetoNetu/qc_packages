@@ -1,3 +1,24 @@
+# This file is part of QualCoder.
+#
+# QualCoder is free software: you can redistribute it and/or modify it under the
+# terms of the GNU Lesser General Public License as published by the Free Software
+# Foundation, either version 3 of the License, or (at your option) any later version.
+#
+# QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU General Public License for more details.
+# 
+# Author: J. (qwertyc)
+# Co-Author: Alberto Antonio Rebonatto Neto (BetoNetu)
+#
+# You should have received a copy of the GNU Lesser General Public License along with QualCoder.
+# If not, see <https://www.gnu.org/licenses/>.
+#
+# https://github.com/ccbogel/QualCoder
+# https://qualcoder-org.github.io
+# https://qualcoder.wordpress.com/
+# https://qualcoder.org/
+
 name: Build Debian
 
 on:
@@ -14,6 +35,7 @@ jobs:
   build:
     env:
       VERSION: ${{ github.event.inputs.version || github.ref_name }}
+      NEW_DIR: qualcoder-${{ github.event.inputs.version || github.ref_name }}
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
@@ -36,18 +58,30 @@ jobs:
             libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
             libxcb-cursor0 \
             curl
-
-      #- name: Install Python test tools
-      #  run: |
-      #    python -m pip install --upgrade pip
-      #    pip install pyinstaller flake8 coverage
-      - name: Coverage
-        run: pip install coverage
+      
       - name: Fetch and extract source
+        env:
+          VERSION: ${{ env.VERSION }}
         run: |
           curl -fL "https://github.com/ccbogel/QualCoder/archive/refs/tags/${VERSION}.tar.gz" \
                -o "QualCoder-${VERSION}.tar.gz"
           tar -xvf "QualCoder-${VERSION}.tar.gz"
+
+      - name: Build Binaries
+        working-directory: QualCoder-${{ env.VERSION }}
+        run: |
+          echo "Compile QualCoder"
+          python -m pip install --upgrade pip
+          python3 -m venv "$srcdir/.venv"
+          source "$srcdir"/.venv/bin/activate
+          python -m pip install --upgrade pip
+          pip install -r "$srcdir"/requirements.txt
+          pyinstaller "$srcdir"/qualcoder.spec
+          deactivate
+      
+      #- name: Install Python test tools
+      #  run: |
+      #  pip install pyinstaller flake8 coverage
 
       #- name: Lint with flake8
       #  working-directory: QualCoder-${{ env.VERSION }}
@@ -63,9 +97,77 @@ jobs:
       #    coverage run --source=qualcoder -m unittest discover tests/
       #    coverage report -m
 
-      - name: Build Debian package
+      - name: Setup template
+        env:
+          NEW_DIR: ${{ env.NEW_DIR }}
         run: |
-          chmod +x build-debian.sh
+          mkdir "$NEW_DIR"
+          
+          echo "Copy template ${NEW_DIR}..."
+          cp -r debian-template/* "$NEW_DIR"
+          
+          echo "Copy Binaries"
+          mkdir -p "${NEW_DIR}/opt/qualcoder" 
+          cp -r "$QualCoder-${{ env.VERSION }}/dist/QualCoder" "${NEW_DIR}/opt/qualcoder"
+
+          echo "Making Wrapper script"
+          mkdir -p "${NEW_DIR}/usr/bin/"
+          cat >"${NEW_DIR}/usr/bin/qualcoder" <<WRAP
+          #!/bin/sh
+
+          # /usr/bin/qualcoder - A wrapper for the --one-dir
+          # pyinstaller binary
+          # ---
+          # This file is part of QualCoder.
+          # 
+          # QualCoder is free software: you can redistribute it and/or modify it under the
+          # terms of the GNU Lesser General Public License as published by the Free Software
+          # Foundation, either version 3 of the License, or (at your option) any later version.
+          # 
+          # QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+          # without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+          # See the GNU General Public License for more details.
+          # 
+          # You should have received a copy of the GNU Lesser General Public License along with QualCoder.
+          # If not, see <https://www.gnu.org/licenses/>.
+          # 
+          # Author: J. (qwertyc)
+          # Co-author: Alberto Antonio Rebonatto Neto (BetoNetu)
+          #
+          # https://github.com/ccbogel/QualCoder
+          # https://qualcoder-org.github.io
+          # https://qualcoder.wordpress.com/
+          # https://qualcoder.org/
+
+          cd /opt/qualcoder/|| exit 1
+          exec ./QualCoder "\$@"
+          WRAP
+          chmod +x "${NEW_DIR}/usr/bin/qualcoder"
+
+          echo "Update changelog ..."
+          cat > "${NEW_DIR}/debian/changelog" << EOF
+          qualcoder (${{ env.VERSION }}) UNRELEASED; urgency=medium
+
+            * New upstream release ${{ env.VERSION }}.
+            * See https://github.com/ccbogel/QualCoder/releases/tag/${{ env.VERSION }}
+
+          -- QualCoder Team <contact@qualcoder.org>  $(date -R)
+          EOF
+          sed -i "s/Standards-Version:.*/Standards-Version: ${{ env.VERSION }}/" "${NEW_DIR}/debian/control"
+      
+      - name: Build Debian package
+        env:
+          NEW_DIR: ${{ env.NEW_DIR }}
+          VERSION: ${{ env.VERSION }}
+        working-directory: ${{ env.NEW_DIR }}
+        run: |
+          echo "Build version ${VERSION}..."
+          cd "$NEW_DIR"
+          debuild -us -uc
+          cd ..
+          lintian qualcoder_${VERSION}_amd64.deb
+
+          echo "Package released : qualcoder_${VERSION}_amd64.deb"
           bash build-debian.sh "${VERSION}"
 
       - name: Verify .deb was produced
@@ -78,5 +180,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: qualcoder_${{ env.VERSION }}_amd64
-          path: QualCoder-${{ env.VERSION }}/qualcoder_${{ env.VERSION }}_amd64.deb
+          path: ${{ env.NEW_DIR }}/qualcoder_${{ env.VERSION }}_amd64.deb
           if-no-files-found: error
