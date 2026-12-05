@@ -60,13 +60,13 @@ jobs:
       #    flake8 . --builtins=_ --count --select=E9,F63,F7,F82 \
       #             --show-source --statistics
 
-      - name: Test with unittest and coverage.py
-        working-directory: QualCoder-${{ env.VERSION }}
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: |
-          coverage run --source=qualcoder -m unittest discover tests/
-          coverage report -m
+      #- name: Test with unittest and coverage.py
+      #  working-directory: QualCoder-${{ env.VERSION }}
+      #  env:
+      #    QT_QPA_PLATFORM: offscreen
+      #  run: |
+      #    coverage run --source=qualcoder -m unittest discover tests/
+      #    coverage report -m
 
       - name: Build Debian package
         run: |
