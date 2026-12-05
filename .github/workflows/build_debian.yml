@@ -100,6 +100,7 @@ jobs:
       - name: Setup template
         env:
           NEW_DIR: ${{ env.NEW_DIR }}
+          VERSION: ${{ env.VERSION }}
         run: |
           mkdir "$NEW_DIR"
           
@@ -108,7 +109,7 @@ jobs:
           
           echo "Copy Binaries"
           mkdir -p "${NEW_DIR}/opt/qualcoder" 
-          cp -r "QualCoder-${{ env.VERSION }}/dist/QualCoder" "${NEW_DIR}/opt/qualcoder"
+          cp -r "QualCoder-${VERSION}/dist/QualCoder" "${NEW_DIR}/opt/qualcoder"
 
           echo "Making Wrapper script"
           mkdir -p "${NEW_DIR}/usr/bin/"
@@ -146,14 +147,14 @@ jobs:
 
           echo "Update changelog ..."
           cat > "${NEW_DIR}/debian/changelog" << EOF
-          qualcoder (${{ env.VERSION }}) UNRELEASED; urgency=medium
+          qualcoder (${VERSION}) UNRELEASED; urgency=medium
 
-            * New upstream release ${{ env.VERSION }}.
-            * See https://github.com/ccbogel/QualCoder/releases/tag/${{ env.VERSION }}
+            * New upstream release ${VERSION}.
+            * See https://github.com/ccbogel/QualCoder/releases/tag/${VERSION}
 
           -- QualCoder Team <contact@qualcoder.org>  $(date -R)
           EOF
-          sed -i "s/Standards-Version:.*/Standards-Version: ${{ env.VERSION }}/" "${NEW_DIR}/debian/control"
+          sed -i "s/Standards-Version:.*/Standards-Version: ${VERSION}/" "${NEW_DIR}/debian/control"
       
       - name: Build Debian package
         env:
@@ -168,7 +169,6 @@ jobs:
           lintian qualcoder_${VERSION}_amd64.deb
 
           echo "Package released : qualcoder_${VERSION}_amd64.deb"
-          bash build-debian.sh "${VERSION}"
 
       - name: Verify .deb was produced
         working-directory: QualCoder-${{ env.VERSION }}
