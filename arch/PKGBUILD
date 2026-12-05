@@ -46,6 +46,7 @@ source=(
 )
 
 sha256sums=('131240428e88c974b45294648c0ece07a20f5c000a54e5b7d5d300f66f03b619')
+options=(!strip)
 
 prepare() {
   cd "$srcdir/$_srcname-$pkgver"
