@@ -72,11 +72,11 @@ jobs:
         run: |
           echo "Compile QualCoder"
           python -m pip install --upgrade pip
-          python3 -m venv "$srcdir/.venv"
-          source "$srcdir"/.venv/bin/activate
+          python3 -m venv .venv
+          source .venv/bin/activate
           python -m pip install --upgrade pip
-          pip install -r "$srcdir"/requirements.txt
-          pyinstaller "$srcdir"/qualcoder.spec
+          pip install -r requirements.txt
+          pyinstaller qualcoder.spec
           deactivate
       
       #- name: Install Python test tools
