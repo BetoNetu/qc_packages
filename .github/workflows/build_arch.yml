@@ -33,6 +33,7 @@ jobs:
         uses: heyhusen/archlinux-package-action@v3.0.1
         with:
            path: arch
+           dstDir: arch
       
       - name: Locate package
         id: pkg
