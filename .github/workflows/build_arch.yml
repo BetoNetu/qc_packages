@@ -35,18 +35,23 @@ jobs:
            path: arch
            dstDir: arch
       
+      #- name: Build Arch package
+      #  run: |
+      #    set -euo pipefail
+      #    docker run --rm \
+      #      -v "$PWD:/workspace" \
+      #      -w /workspace/arch \
+      #      archlinux:base-devel \
+      #      bash -c '
+      #        set -euo pipefail
+      #        pacman -Syu --noconfirm --needed
+      #       chown -R builder:builder /workspace
+      #        sudo -u builder makepkg --syncdeps --noconfirm --nocheck --log
+      
       - name: Locate package
         id: pkg
         run: |
-          shopt -s nullglob
-          files=( arch/*.pkg.tar.zst )
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "No .pkg.tar.zst produced under arch/" >&2
-            ls -la arch/
-            exit 1
-          fi
-          printf 'path=%s\n' "${files[0]}" >> "$GITHUB_OUTPUT"
-          printf 'name=%s\n' "$(basename "${files[0]}")" >> "$GITHUB_OUTPUT"
+          ls -la arch/*.pkg.tar.zst
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
