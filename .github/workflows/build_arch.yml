@@ -1,26 +1,33 @@
 name: Build Arch package
 
 on:
-  workflow_dispatch:
+   workflow_dispatch:
+    inputs:
+      version:
+        description: 'QualCoder version (matches the release tag, e.g. 4.0)'
+        required: true
 
 permissions:
-  contents: read
-
+  contents: write
+ 
 jobs:
   build:
-    runs-on: arch-devel
-    env:
-      VERSION: ${{ github.event.inputs.version || github.ref_name }}
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Build package
+        uses: actions/checkout@v2
+      
+      - name: Update version
+        env:
+          VERSION: ${{ env.VERSION }}
         run: |
-          cd arch
-          cp ../build-arch ./.
-          bash build-arch
-
+          esc=$(printf '%s' "$VERSION" | sed 's/[&\\|]/\\&/g')
+          sed -i -E "s|^pkgver=.*|pkgver=${esc}|" arch/PKGBUILD
+          grep -q "^pkgver=${esc}$" arch/PKGBUILD
+      
+      - name: Validate package
+        uses: heyhusen/archlinux-package-action@v3
+      
       - name: Locate package
         id: pkg
         run: |
@@ -37,6 +44,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qualcoder_${{ env.VERSION }}_arch_x86_64
+          name: qualcoder-${{ env.VERSION }}-1-x86_64.arch.pkg.tar.zst
           path: ${{ steps.pkg.outputs.path }}
           if-no-files-found: error
