@@ -25,8 +25,8 @@ jobs:
           sed -i -E "s|^pkgver=.*|pkgver=${esc}|" arch/PKGBUILD
           grep -q "^pkgver=${esc}$" arch/PKGBUILD
       
-      - name: Validate package
-        uses: heyhusen/archlinux-package-action@v3
+      - name: Arch Linux's package action
+        uses: heyhusen/archlinux-package-action@v3.0.1
         with:
            path: arch
       
