@@ -60,7 +60,7 @@ jobs:
               set -euo pipefail
               pacman -Syu --noconfirm --needed
               chown -R builder:builder /workspace
-              sudo -u builder makepkg --syncdeps --noconfirm --nocheck --log
+              sudo -u builder makepkg --syncdeps --noconfirm --nocheck --log'
       
       - name: Locate package
         id: pkg
